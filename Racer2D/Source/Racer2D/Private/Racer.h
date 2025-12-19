@@ -1,0 +1,41 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
+#include "Racer.generated.h"
+
+UCLASS()
+class ARacer : public APawn
+{
+	GENERATED_BODY()
+
+public:
+	ARacer();
+
+protected:
+	virtual void BeginPlay() override;
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category = "Components")
+	TObjectPtr<class UCapsuleComponent> CapsuleComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category = "Components")
+	TObjectPtr<class USpringArmComponent> SpringArmComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category = "Components")
+	TObjectPtr<class UCameraComponent> CameraComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category = "Components")
+	TObjectPtr<class UPaperSpriteComponent> SpriteComponent;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, category = "Input")
+	TObjectPtr<class UInputMappingContext> InputMappingContext;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, category = "Input")
+    TObjectPtr<class UInputAction> MoveAction;
+public:
+	virtual void Tick(float DeltaTime) override;
+
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+    void Move(const struct FInputActionValue& Value);
+};
