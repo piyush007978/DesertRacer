@@ -29,7 +29,7 @@ ARacer::ARacer()
 void ARacer::BeginPlay()
 {
 	Super::BeginPlay();
-    APlayerController* PlayerController = Cast<APlayerController>(GetController());
+	APlayerController* PlayerController = Cast<APlayerController>(GetController());
 	if (PlayerController && InputMappingContext)
 	{
 		UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer());
@@ -37,7 +37,7 @@ void ARacer::BeginPlay()
 		{
 			Subsystem->AddMappingContext(InputMappingContext, 0);
 		}
-    }
+	}
 }
 
 void ARacer::Tick(float DeltaTime)
@@ -48,15 +48,20 @@ void ARacer::Tick(float DeltaTime)
 void ARacer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
-    UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent);
+	UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent);
 	if (EnhancedInputComponent && MoveAction)
 	{
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ARacer::Move);
-    }
+	}
 }
 
 void ARacer::Move(const FInputActionValue& Value)
 {
-	FVector2D MovementInput = Value.Get<FVector2D>();
-    AddMovementInput(FVector(MovementInput.X, 0.f, MovementInput.Y));
+	if(CanMove)
+	{
+		float DeltaTime = GetWorld()->GetDeltaSeconds();
+		FVector CurrentLocation = GetActorLocation();
+		FVector DistanceToMove = GetActorUpVector() * Value.Get<FVector2D>().Y * MoveSpeed * DeltaTime;
+		SetActorLocation(CurrentLocation + DistanceToMove);
+	}
 }
