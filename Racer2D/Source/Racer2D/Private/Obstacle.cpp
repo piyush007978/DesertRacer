@@ -7,7 +7,7 @@
 
 AObstacle::AObstacle()
 {
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
     CapsuleComponent = CreateDefaultSubobject<UCapsuleComponent>(TEXT("CapsuleComponent"));
     SetRootComponent(CapsuleComponent);
     SpriteComponent = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("SpriteComponent"));
@@ -17,12 +17,5 @@ AObstacle::AObstacle()
 void AObstacle::BeginPlay()
 {
 	Super::BeginPlay();
-	
-}
-
-void AObstacle::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
 }
 

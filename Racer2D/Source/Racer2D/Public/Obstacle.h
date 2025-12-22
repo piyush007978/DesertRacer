@@ -21,6 +21,4 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<class UPaperSpriteComponent> SpriteComponent;
-public:
-	virtual void Tick(float DeltaTime) override;
 };

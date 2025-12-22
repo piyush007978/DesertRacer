@@ -11,11 +11,12 @@
 #include "EnhancedInputComponent.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
+#include "Obstacle.h"
 #include "Components/InputComponent.h"
 
 ARacer::ARacer()
 {
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 	CapsuleComponent = CreateDefaultSubobject<UCapsuleComponent>(TEXT("CapsuleComponent"));
 	SetRootComponent(CapsuleComponent);
 	SpringArmComponent = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArmComponent"));
@@ -29,20 +30,15 @@ ARacer::ARacer()
 void ARacer::BeginPlay()
 {
 	Super::BeginPlay();
+	CapsuleComponent->OnComponentBeginOverlap.AddDynamic(this, &ARacer::OnOverlapBegin);
 	APlayerController* PlayerController = Cast<APlayerController>(GetController());
 	if (PlayerController && InputMappingContext)
 	{
-		UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer());
-		if (Subsystem)
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
 		{
 			Subsystem->AddMappingContext(InputMappingContext, 0);
 		}
 	}
-}
-
-void ARacer::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
 }
 
 void ARacer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -57,19 +53,28 @@ void ARacer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 
 void ARacer::Move(const FInputActionValue& Value)
 {
-    FVector2D moveValue = Value.Get<FVector2D>();
+	FVector2D moveValue = Value.Get<FVector2D>();
 	if(CanMove && abs(moveValue.Y) > 0.f)
 	{
 		float DeltaTime = GetWorld()->GetDeltaSeconds();
-        float RotationAngle = moveValue.X * TurnSpeed * DeltaTime;
-        AddActorLocalRotation(FRotator(-RotationAngle, 0.f, 0.f));
+		float RotationAngle = moveValue.X * TurnSpeed * DeltaTime;
+		AddActorLocalRotation(FRotator(-RotationAngle, 0.f, 0.f));
 		FVector CurrentLocation = GetActorLocation();
 		float EffectiveMoveSpeed = MoveSpeed;
 		if (moveValue.Y < 0.f)
 		{
-            EffectiveMoveSpeed *= 0.5f;
-        }
+			EffectiveMoveSpeed *= 0.5f;
+		}
 		FVector DistanceToMove = GetActorUpVector() * moveValue.Y * EffectiveMoveSpeed * DeltaTime;
 		SetActorLocation(CurrentLocation + DistanceToMove);
 	}
+}
+
+void ARacer::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
+							UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep,
+							const FHitResult& SweepResult)
+{
+	AObstacle* obstacle = Cast<AObstacle>(OtherActor);
+	if (obstacle)
+		CanMove = false;
 }
