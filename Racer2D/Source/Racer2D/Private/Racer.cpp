@@ -57,11 +57,19 @@ void ARacer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 
 void ARacer::Move(const FInputActionValue& Value)
 {
-	if(CanMove)
+    FVector2D moveValue = Value.Get<FVector2D>();
+	if(CanMove && abs(moveValue.Y) > 0.f)
 	{
 		float DeltaTime = GetWorld()->GetDeltaSeconds();
+        float RotationAngle = moveValue.X * TurnSpeed * DeltaTime;
+        AddActorLocalRotation(FRotator(-RotationAngle, 0.f, 0.f));
 		FVector CurrentLocation = GetActorLocation();
-		FVector DistanceToMove = GetActorUpVector() * Value.Get<FVector2D>().Y * MoveSpeed * DeltaTime;
+		float EffectiveMoveSpeed = MoveSpeed;
+		if (moveValue.Y < 0.f)
+		{
+            EffectiveMoveSpeed *= 0.5f;
+        }
+		FVector DistanceToMove = GetActorUpVector() * moveValue.Y * EffectiveMoveSpeed * DeltaTime;
 		SetActorLocation(CurrentLocation + DistanceToMove);
 	}
 }
